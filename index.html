@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simulateur Prêt Conso Souple — Novae</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: #F0F4F8;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+
+    .container {
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+      max-width: 700px;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .header {
+      background: #1B2A4A;
+      padding: 1.8rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .header h1 {
+      color: white;
+      font-size: 20px;
+      font-weight: 600;
+    }
+
+    .header .badge {
+      background: #F59E0B;
+      color: white;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 20px;
+    }
+
+    .client-bar {
+      background: #EFF6FF;
+      border-bottom: 1px solid #DBEAFE;
+      padding: 0.75rem 2rem;
+      font-size: 13px;
+      color: #1E40AF;
+      font-weight: 500;
+    }
+
+    .body { padding: 2rem; }
+
+    .section-title {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #94A3B8;
+      margin-bottom: 1.2rem;
+    }
+
+    .ctrl-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 1.4rem;
+    }
+
+    .ctrl-row label {
+      font-size: 14px;
+      color: #475569;
+      min-width: 160px;
+    }
+
+    .ctrl-row input[type=range] {
+      flex: 1;
+      -webkit-appearance: none;
+      height: 4px;
+      background: #E2E8F0;
+      border-radius: 4px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .ctrl-row input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #1B2A4A;
+      cursor: pointer;
+      border: 3px solid white;
+      box-shadow: 0 0 0 2px #1B2A4A;
+    }
+
+    .ctrl-row input[type=range]::-webkit-slider-runnable-track {
+      background: linear-gradient(to right, #2563EB var(--val, 0%), #E2E8F0 var(--val, 0%));
+      height: 4px;
+      border-radius: 4px;
+    }
+
+    .readout {
+      font-size: 15px;
+      font-weight: 600;
+      min-width: 90px;
+      text-align: right;
+      color: #1B2A4A;
+    }
+
+    .divider {
+      border: none;
+      border-top: 1px solid #F1F5F9;
+      margin: 1.5rem 0;
+    }
+
+    .result-main {
+      background: #EFF6FF;
+      border: 1px solid #BFDBFE;
+      border-radius: 12px;
+      padding: 1.5rem;
+      text-align: center;
+      margin-bottom: 1.2rem;
+    }
+
+    .result-main .label {
+      font-size: 13px;
+      color: #3B82F6;
+      font-weight: 500;
+      margin-bottom: 6px;
+    }
+
+    .result-main .amount {
+      font-size: 42px;
+      font-weight: 700;
+      color: #1B2A4A;
+    }
+
+    .result-main .sub {
+      font-size: 13px;
+      color: #64748B;
+      margin-top: 4px;
+    }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 1.2rem;
+    }
+
+    .result-card {
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 10px;
+      padding: 1rem 1.2rem;
+    }
+
+    .result-card .r-label {
+      font-size: 12px;
+      color: #94A3B8;
+      margin-bottom: 4px;
+    }
+
+    .result-card .r-value {
+      font-size: 16px;
+      font-weight: 600;
+      color: #1B2A4A;
+    }
+
+    .result-card.highlight {
+      background: #FEF3C7;
+      border-color: #FCD34D;
+    }
+
+    .result-card.highlight .r-label { color: #92400E; }
+    .result-card.highlight .r-value { color: #92400E; }
+
+    .warning {
+      background: #FFF7ED;
+      border-left: 3px solid #F59E0B;
+      padding: 0.8rem 1rem;
+      border-radius: 0 8px 8px 0;
+      font-size: 12px;
+      color: #78350F;
+      line-height: 1.6;
+    }
+
+    .footer {
+      background: #F8FAFC;
+      border-top: 1px solid #E2E8F0;
+      padding: 1rem 2rem;
+      text-align: center;
+      font-size: 11px;
+      color: #94A3B8;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <div class="header">
+      <h1>Simulateur — Prêt Conso Souple</h1>
+      <span class="badge">NOVAE</span>
+    </div>
+
+    <div class="client-bar">
+      Client : COURTOIS Morgan — Agence de Blois Centre — 2026
+    </div>
+
+    <div class="body">
+
+      <div class="section-title">Paramètres du prêt</div>
+
+      <div class="ctrl-row">
+        <label>Montant emprunté</label>
+        <input type="range" id="montant" min="1500" max="30000" step="500" value="8000">
+        <span class="readout" id="montant-out">8 000 €</span>
+      </div>
+
+      <div class="ctrl-row">
+        <label>Durée de remboursement</label>
+        <input type="range" id="duree" min="12" max="60" step="6" value="48">
+        <span class="readout" id="duree-out">48 mois</span>
+      </div>
+
+      <div class="ctrl-row">
+        <label>Taux annuel</label>
+        <input type="range" id="taux" min="4.95" max="7.50" step="0.05" value="4.95">
+        <span class="readout" id="taux-out">4,95 %</span>
+      </div>
+
+      <hr class="divider">
+
+      <div class="section-title">Résultat</div>
+
+      <div class="result-main">
+        <div class="label">Mensualité estimée</div>
+        <div class="amount" id="mensualite">—</div>
+        <div class="sub" id="duree-label">sur 48 mois</div>
+      </div>
+
+      <div class="result-grid">
+        <div class="result-card">
+          <div class="r-label">Capital emprunté</div>
+          <div class="r-value" id="capital">—</div>
+        </div>
+        <div class="result-card">
+          <div class="r-label">Total des intérêts</div>
+          <div class="r-value" id="interets">—</div>
+        </div>
+        <div class="result-card">
+          <div class="r-label">Frais de dossier</div>
+          <div class="r-value" id="frais">—</div>
+        </div>
+        <div class="result-card highlight">
+          <div class="r-label">Total à rembourser</div>
+          <div class="r-value" id="total">—</div>
+        </div>
+      </div>
+
+      <div class="warning">
+        ⚠ Simulation purement indicative. Le montant exact sera calculé par Novae selon le dossier final du client. Frais de dossier : 1,20 % du montant emprunté (minimum 45 €), réduits de 50 % si le montant dépasse 10 000 €.
+      </div>
+
+    </div>
+
+    <div class="footer">
+      Réseau Negoventis — Novae — 2026 &nbsp;|&nbsp; Les informations sont fictives et n'impliquent en aucun cas une entreprise réelle.
+    </div>
+
+  </div>
+
+  <script>
+    function fmt(n) {
+      return n.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+    }
+
+    function updateTrack(input) {
+      const min = parseFloat(input.min);
+      const max = parseFloat(input.max);
+      const val = parseFloat(input.value);
+      const pct = ((val - min) / (max - min)) * 100;
+      input.style.setProperty('--val', pct + '%');
+    }
+
+    function calc() {
+      const C = parseFloat(document.getElementById('montant').value);
+      const n = parseInt(document.getElementById('duree').value);
+      const tAnn = parseFloat(document.getElementById('taux').value);
+      const t = tAnn / 100 / 12;
+
+      const M = C * t / (1 - Math.pow(1 + t, -n));
+      const totalRembourse = M * n;
+      const interets = totalRembourse - C;
+
+      let frais = C * 0.012;
+      if (frais < 45) frais = 45;
+      if (C > 10000) frais = frais * 0.5;
+
+      document.getElementById('montant-out').textContent = C.toLocaleString('fr-FR') + ' €';
+      document.getElementById('duree-out').textContent = n + ' mois';
+      document.getElementById('taux-out').textContent = tAnn.toFixed(2).replace('.', ',') + ' %';
+      document.getElementById('duree-label').textContent = 'sur ' + n + ' mois';
+
+      document.getElementById('mensualite').textContent = fmt(M);
+      document.getElementById('capital').textContent = fmt(C);
+      document.getElementById('interets').textContent = fmt(interets);
+      document.getElementById('frais').textContent = fmt(frais);
+      document.getElementById('total').textContent = fmt(totalRembourse + frais);
+
+      ['montant', 'duree', 'taux'].forEach(id => {
+        updateTrack(document.getElementById(id));
+      });
+    }
+
+    ['montant', 'duree', 'taux'].forEach(id => {
+      document.getElementById(id).addEventListener('input', calc);
+    });
+
+    calc();
+  </script>
+
+</body>
+</html>
